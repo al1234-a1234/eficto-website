@@ -12,7 +12,12 @@ export async function middleware(request: NextRequest) {
 
   if (request.nextUrl.pathname === "/") {
     if (isLinksOnlyHost) {
-      return NextResponse.rewrite(new URL("/links", request.url));
+      // usePathname() on the client still reports "/" after a rewrite (not the
+      // rewritten "/links"), so SiteHeader/SiteFooter's path-based hiding never
+      // fires here. Stamp a header the root layout can read instead.
+      const headers = new Headers(request.headers);
+      headers.set("x-links-only", "1");
+      return NextResponse.rewrite(new URL("/links", request.url), { request: { headers } });
     }
     return NextResponse.next();
   }

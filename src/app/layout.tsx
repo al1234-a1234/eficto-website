@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Cairo, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -44,13 +45,15 @@ export const viewport: Viewport = {
   themeColor: "#235C31",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const isLinksOnly = (await headers()).get("x-links-only") === "1";
+
   return (
     <html lang="ar" dir="rtl" className={`${fraunces.variable} ${cairo.variable} ${plexArabic.variable}`}>
       <body className="font-arabic-body bg-eficto-ivory text-eficto-green-dark antialiased">
-        <SiteHeader />
+        {!isLinksOnly && <SiteHeader />}
         <main>{children}</main>
-        <SiteFooter />
+        {!isLinksOnly && <SiteFooter />}
       </body>
     </html>
   );
